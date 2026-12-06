@@ -11,23 +11,10 @@ import { useState, useEffect } from "react";
 import { Discount } from "@mui/icons-material";
 
 const msme = process.env.REACT_APP_MSME;
+const API_BASE_URL = process.env.REACT_APP_API_BASE_URL || "";
 
 
 function NewMainPage(){
-
-    const data = [
-  {
-    customer: "Mango hills",
-    address: "Yercaud",
-    products: [
-      { name: "Filter Coffee", price: 230 },
-      { name: "Instant Coffee", price: 250 },
-      { name: "Pepper", price: 240},
-      { name: "Honey", price: 430},
-      { name: "Small Combo", price: 650},
-      { name: "Big Combo", price: 1200}
-    ]
-  }]
 
     // const navigate = useNavigate();
 
@@ -46,10 +33,14 @@ function NewMainPage(){
     const [customerCourierCrg, setCustomerCourierCrg] = useState();
     const [customerBalance, setCustomerBalance] = useState();
     const [customerCart, setCustomerCart] = useState([]);
+    const [storeProducts, setStoreProducts] = useState([]);
 
     //resortCustomer
     const [resortBillNo, setresortBillNo] = useState("");
     const [resortName, setresortName] = useState("");
+    const [resortCustomerId, setResortCustomerId] = useState("");
+    const [resortCustomers, setResortCustomers] = useState([]);
+    const [resortProducts, setResortProducts] = useState([]);
     const [resortProduct, setresortProduct] = useState("");
     const [resortQty, setresortQty] = useState("");
     const [resortPrice, setresortPrice] = useState();
@@ -66,24 +57,111 @@ function NewMainPage(){
         }
     }, [isCustom])
 
+    const fetchResortCustomers = async () => {
+        try {
+            const response = await fetch(`${API_BASE_URL}/api/resort-customers`);
+
+            if (!response.ok) {
+                throw new Error("Failed to fetch resort customers");
+            }
+
+            setResortCustomers(await response.json());
+        } catch (error) {
+            console.error("Error fetching resort customers:", error);
+            setResortCustomers([]);
+        }
+    };
+
+    const fetchResortProducts = async (customerId) => {
+        try {
+            const response = await fetch(
+                `${API_BASE_URL}/api/resort-customers/${customerId}/products`
+            );
+
+            if (!response.ok) {
+                throw new Error("Failed to fetch products for resort");
+            }
+
+            setResortProducts(await response.json());
+        } catch (error) {
+            console.error("Error fetching resort products:", error);
+            setResortProducts([]);
+        }
+    };
+
+    const fetchStoreProducts = async () => {
+        try {
+            const response = await fetch(`${API_BASE_URL}/api/store-customers/products`);
+
+            if (!response.ok) {
+                throw new Error("Failed to fetch store products");
+            }
+
+            setStoreProducts(await response.json());
+        } catch (error) {
+            console.error("Error fetching store products:", error);
+            setStoreProducts([]);
+        }
+    };
+
+    useEffect(() => {
+        fetchResortCustomers();
+        fetchStoreProducts();
+    }, []);
+
+    const handleResortCustomerChange = async (event) => {
+        const customerId = event.target.value;
+        const customer = resortCustomers.find(
+            (item) => String(item.resort_customer_id) === customerId
+        );
+
+        setResortCustomerId(customerId);
+        setresortName(customer?.customer_name || "");
+        setresortProduct("");
+
+        if (!customerId) {
+            setResortProducts([]);
+            return;
+        }
+
+        await fetchResortProducts(customerId);
+    };
+
     const formatDate = (dateStr) => {
         if(!dateStr) return "";
         const[year, month, day] = dateStr.split("-");
         return `${day}/${month}/${year}`;
     }
 
-    const selectedResort = data.find((c) => c.resortName === resortName);
+    const selectedProduct = resortProducts.find((product) => {
+        if (product.combo_id !== null && product.combo_id !== undefined) {
+            return `combo-${product.combo_id}` === resortProduct;
+        }
 
-    const products = selectedResort ? selectedResort.products : [];
+        return `variant-${product.product_variant_id}` === resortProduct;
+    });
 
-    const selectedProduct = products.find((p) => p.name === resortProduct);
+    const price = selectedProduct ? Number(selectedProduct.price) : 0;
+    const selectedResortProductName = selectedProduct
+        ? (selectedProduct.combo_id !== null && selectedProduct.combo_id !== undefined
+            ? (selectedProduct.combo_name || selectedProduct.product_name)
+            : selectedProduct.product_name)
+        : "";
+    const resorttotalPrice = price * Number(resortQty || 0);
 
-    const price = resortName !== "Customer"
-        ? (selectedProduct?.price || 0)
-        : resortPrice;
-    const resorttotalPrice = price*resortQty
-    
-    
+    const selectedStoreProduct = storeProducts.find((item) => {
+        if (item.item_type === "combo") {
+            return `combo-${item.combo_id}` === customerProduct;
+        }
+
+        return `product-${item.product_id}` === customerProduct;
+    });
+
+    const selectedStoreProductName = selectedStoreProduct
+        ? (selectedStoreProduct.item_name ||
+            selectedStoreProduct.combo_name ||
+            selectedStoreProduct.product_name)
+        : "";
 
     let customerTotalPrice;
     // if(custunit == "gms"){
@@ -148,9 +226,10 @@ function NewMainPage(){
             id: Date.now(),
             customerName,
             customerAddr,
-            customerProduct,
+            customerProduct: selectedStoreProductName,
             customerQty,
             customerPrice,
+            customerTotal: Number(customerPrice || 0) * Number(customerQty || 0),
             };
             setCustomerCart([...customerCart, cartItem]);
             // Reset inputs
@@ -162,10 +241,10 @@ function NewMainPage(){
             const newItem = {
             id: Date.now(),
             resortName,
-            resortProduct,
+            resortProduct: selectedResortProductName,
             resortQty,
-            resortPrice,
-            total: resorttotalPrice
+            resortPrice: price,
+            resortTotal: resorttotalPrice
             };
             setresortCart([...resortCart, newItem]);
             // Reset inputs
@@ -276,9 +355,36 @@ function NewMainPage(){
                                 value={customerAddr} 
                                 onChange={(e) => setCustomerAddr(e.target.value)}>
                             </input>
-                            <input placeholder="Product"></input>
-                            <input placeholder="Quantity"></input>
-                            <input placeholder="Price"></input>
+                            <select
+                                value={customerProduct}
+                                onChange={(e) => setCustomerProduct(e.target.value)}
+                            >
+                                <option value="">Select Product</option>
+                                {storeProducts.map((item) => {
+                                    const itemId = item.item_type === "combo"
+                                        ? `combo-${item.combo_id}`
+                                        : `product-${item.product_id}`;
+                                    const displayName = item.combo_name || item.product_name || item.item_name;
+
+                                    return (
+                                        <option key={itemId} value={itemId}>
+                                            {displayName}
+                                        </option>
+                                    );
+                                })}
+                            </select>
+                            <input
+                                type="number"
+                                placeholder="Quantity"
+                                value={customerQty}
+                                onChange={(e) => setCustomerQty(Number(e.target.value))}
+                            ></input>
+                            <input
+                                type="number"
+                                placeholder="Price"
+                                value={customerPrice || ""}
+                                onChange={(e) => setCustomerPrice(Number(e.target.value))}
+                            ></input>
                             <input className="custBalance" type="text" placeholder="Balance"
                                 value={customerBalance}
                                 onChange={(e) => setCustomerBalance(Number(e.target.value))}>
@@ -294,13 +400,48 @@ function NewMainPage(){
                         </>
                     ):(
                         <>
-                            <input placeholder="Resort"></input>
-                            <input placeholder="Product"></input>
-                            <input className="resortQuantity" type="text" placeholder="Qunatity"
+                            <select
+                                value={resortCustomerId}
+                                onChange={handleResortCustomerChange}
+                            >
+                                <option value="">Select Resort</option>
+                                {resortCustomers.map((customer) => (
+                                    <option
+                                        key={customer.resort_customer_id}
+                                        value={customer.resort_customer_id}
+                                    >
+                                        {customer.customer_name}
+                                    </option>
+                                ))}
+                            </select>
+                            <select
+                                value={resortProduct}
+                                onChange={(e) => setresortProduct(e.target.value)}
+                                disabled={!resortCustomerId}
+                            >
+                                <option value="">Select Product</option>
+                                {resortProducts.map((product) => {
+                                    const isCombo = product.combo_id !== null && product.combo_id !== undefined;
+                                    const value = isCombo
+                                        ? `combo-${product.combo_id}`
+                                        : `variant-${product.product_variant_id}`;
+                                    const productName = isCombo
+                                        ? (product.combo_name || product.product_name)
+                                        : product.product_name;
+
+                                    return (
+                                        <option key={value} value={value}>
+                                            {productName}
+                                        </option>
+                                    );
+                                })}
+                            </select>
+                            <input className="resortQuantity" type="number" placeholder="Quantity"
                                 value={resortQty}
-                                onChange={(e) => setresortQty(e.target.value)}>
+                                onChange={(e) => setresortQty(Number(e.target.value))}>
                             </input>
-                            <input placeholder="Price"></input>
+                            <input type="number" placeholder="Price" value={price || ""} readOnly>
+                            </input>
                             <input className="resortBalance" type="text" placeholder="Balnce"
                                 value={resortBalance}
                                 onChange={(e) => setresortBalance(e.target.value)}>
