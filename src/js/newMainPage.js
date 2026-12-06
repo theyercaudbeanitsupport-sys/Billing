@@ -8,7 +8,6 @@ import esign1 from "../image/georgeEsign.jpeg"
 import { Link } from "react-router-dom";
 
 import { useState, useEffect } from "react";
-import { Discount } from "@mui/icons-material";
 
 const msme = process.env.REACT_APP_MSME;
 const API_BASE_URL = process.env.REACT_APP_API_BASE_URL || "";
@@ -23,7 +22,7 @@ function NewMainPage(){
     const [isCustom, setIsCustom] = useState(false);
 
     // storecustomer
-    const [customerBillNo, setCustomerBillNo] = useState("");
+    const customerBillNo = "";
     const [customerName, setCustomerName] = useState("");
     const [customerAddr, setCustomerAddr] = useState("");
     const [customerProduct, setCustomerProduct] = useState("");
@@ -36,14 +35,12 @@ function NewMainPage(){
     const [storeProducts, setStoreProducts] = useState([]);
 
     //resortCustomer
-    const [resortBillNo, setresortBillNo] = useState("");
     const [resortName, setresortName] = useState("");
     const [resortCustomerId, setResortCustomerId] = useState("");
     const [resortCustomers, setResortCustomers] = useState([]);
     const [resortProducts, setResortProducts] = useState([]);
     const [resortProduct, setresortProduct] = useState("");
     const [resortQty, setresortQty] = useState("");
-    const [resortPrice, setresortPrice] = useState();
     const [resortBalance, setresortBalance] = useState();
     const [resortCart, setresortCart] = useState([]);
 
@@ -55,7 +52,7 @@ function NewMainPage(){
         if (!isCustom){
             setBillDate(date);
         }
-    }, [isCustom])
+    }, [isCustom, date])
 
     const fetchResortCustomers = async () => {
         try {
@@ -163,14 +160,6 @@ function NewMainPage(){
             selectedStoreProduct.product_name)
         : "";
 
-    let customerTotalPrice;
-    // if(custunit == "gms"){
-    //     custTotalPrice = (custQuanity/1000)*customerPrice
-    // }
-    // else{
-        customerTotalPrice = customerPrice*customerQty
-    // }
-
     // amount to word converion
     function numberToWords(num) {
         const ones = [
@@ -273,7 +262,7 @@ function NewMainPage(){
         grandTotal+=resortBalance;
         resortbalanceSNo = resortCart.length+1;
     }
-    else if (resortCart.length != 0) {
+    else if (resortCart.length !== 0) {
         grandTotal = resortCart.reduce((sum, item) => sum + item.resortTotal, 0);
     }
     else if(customerDiscount){
@@ -320,7 +309,7 @@ function NewMainPage(){
         <div>
             <div className="headerContainer">
                 <div className="headerTitle">
-                    <img src={Logo}></img>
+                    <img src={Logo} alt="The Yercaud Bean logo"></img>
                     <span>The Yercaud Bean</span>
                 </div>
                 <div className="headerNav">
@@ -536,7 +525,7 @@ function NewMainPage(){
                                 <span>{msme}</span><br/>
                             </div>
                             <div className='ownerDetailsRight'>
-                                <img src={logoblack} style={{width: "50px"}}/><br/>
+                                <img src={logoblack} alt="The Yercaud Bean logo" style={{width: "50px"}}/><br/>
                                 <span style={{fontSize:"15px"}}>The Yercaud Bean</span><br/>
                                 <span>Lady's seat Rd,</span><br/>
                                 <span>Yercaud.</span><br/>
@@ -662,7 +651,7 @@ function NewMainPage(){
                             Payment must be paid within 15 days from the issue of bill.
                             </div>
                             <div className='signature'>
-                                <img src={esign1} style={{width:"70px", marginLeft:"350px"}}/><br/>
+                                <img src={esign1} alt="Authorized signature" style={{width:"70px", marginLeft:"350px"}}/><br/>
                                 Signature
                             </div>
                         </div>
