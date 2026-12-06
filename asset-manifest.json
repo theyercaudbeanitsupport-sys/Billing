@@ -1,0 +1,17 @@
+{
+  "files": {
+    "main.css": "/Billing/static/css/main.84171983.css",
+    "main.js": "/Billing/static/js/main.56aa3e67.js",
+    "static/js/453.6a900454.chunk.js": "/Billing/static/js/453.6a900454.chunk.js",
+    "static/media/tyb logo.png": "/Billing/static/media/tyb logo.4ddde592c9933b827cfc.png",
+    "static/media/georgeEsign.jpeg": "/Billing/static/media/georgeEsign.7c2460d9748c83d5653c.jpeg",
+    "index.html": "/Billing/index.html",
+    "main.84171983.css.map": "/Billing/static/css/main.84171983.css.map",
+    "main.56aa3e67.js.map": "/Billing/static/js/main.56aa3e67.js.map",
+    "453.6a900454.chunk.js.map": "/Billing/static/js/453.6a900454.chunk.js.map"
+  },
+  "entrypoints": [
+    "static/css/main.84171983.css",
+    "static/js/main.56aa3e67.js"
+  ]
+}
