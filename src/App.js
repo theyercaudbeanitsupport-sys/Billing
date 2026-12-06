@@ -6,7 +6,7 @@ import NewDashboard from "./js/newDashboard.js";
 
 function App() {
   return (
-    <BrowserRouter basename="/">
+    <BrowserRouter basename="/Billing">
        <Routes>
          <Route path="/" element={<NewMainPage />} />
          <Route path="/newdashboard" element={<NewDashboard />} />
