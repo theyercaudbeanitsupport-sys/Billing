@@ -76,20 +76,16 @@ router.get("/:customerId/products", async (req, res) => {
                    c.combo_id
 
             WHERE rcp.resort_customer_id = $1
-                AND COALESCE(
-                    p.display_order,
-                    c.display_order
-                ) IS NOT NULL
 
             ORDER BY
+                COALESCE(
+                    p.display_order,
+                    c.display_order
+                ) NULLS LAST,
                 CASE
                     WHEN c.combo_id IS NOT NULL THEN 1
                     ELSE 0
                 END,
-                COALESCE(
-                    p.display_order,
-                    c.display_order
-                ),
                 COALESCE(p.product_name, c.combo_name),
                 pv.pack_size_grams
         `, [customerId]);
