@@ -1,0 +1,68 @@
+.mainPage{
+    padding: 15px;
+    padding: 0px 20px 20px 20px;
+}
+
+.mainPage h2{
+    font-family: 'Times New Roman', Times, serif;
+}
+
+.headimg img{
+    width: 50px;
+    padding-top: 12px;
+}
+
+.inputDetails{
+    margin: 10px;
+}
+
+.inputDetails input,.inputDetails select, .inputDetails textarea{
+    width: 290px;
+    height: max-content;
+    border:2px solid black;
+    border-radius:5px;
+    padding-top:10px; 
+    padding-bottom:10px; 
+    padding-left:5px;
+    margin-left:10px ;
+}
+
+.addrPrint{
+    visibility: hidden;
+}
+
+@media (max-width: 600px) {
+    .inputDetails{
+        display: flex;
+        flex-direction: column;
+    }
+}
+
+@media print{
+    @page{
+        size: A4;
+    }
+    body * {
+        visibility: hidden;
+    }
+
+    .addrPrint, .addrPrint * {
+        visibility: visible;
+    }
+
+    .fromAddr, .toAddr{
+        width: 480px;
+    }
+
+    .addrPrint {
+        display: flex;
+        justify-content: space-between;
+        font-size: 30px;
+        font-weight: bold;
+        height: 100vh;
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+    }
+}

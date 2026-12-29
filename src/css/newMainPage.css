@@ -5,8 +5,6 @@
 .storeButton{
     margin-right: 10px;
 }
-
-
 .storeButton:hover, .resortButton:hover{
     background-color: whitesmoke;
     color: red;
@@ -17,11 +15,24 @@
     color: white;
 }
 
+.addItemButton:active, .dateChangeButton:active, .printButton:active, .deleteButton:active{
+    background-color: whitesmoke;
+    border: 1px solid red;
+    color: red;
+}
+
+.billContent input, .billContent select{
+    padding: 5px;
+    border: 1px solid black;
+    border-radius: 5px;
+}
 .inputElements{
     margin-top: 10px;
 }
 .billNo, .billDate{
     padding: 3px;
+    border: 1px solid black;
+    border-radius: 5px;
 }
 .billDate{
     margin-left: 10px;
@@ -110,6 +121,26 @@
 
 
 @media (max-width: 600px) {
+    .headerTitle span{
+        display: none;
+    }
+
+    .billContent input, .billContent select{
+        display: flex;
+        margin-bottom: 5px;
+        width: 250px;
+        border: 1px solid black;
+        border-radius: 5px;
+    }
+    .billContent select{
+        width: 263px;
+    }
+    .billDate, .billNo{
+        margin-bottom: 5px;
+        padding: 6px;
+        border: 1px solid black;
+        border-radius: 5px;
+    }
   /* .itemDisplayTable{
     width: 100%;
     max-width: 100%;

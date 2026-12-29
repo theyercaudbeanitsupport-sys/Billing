@@ -15,19 +15,24 @@ const API_BASE_URL = process.env.REACT_APP_API_BASE_URL || "";
 
 function NewMainPage(){
 
+    const units = ["gms", "kgs", "pcs"]
+
     // const navigate = useNavigate();
 
     const [customerType, setCustomerType] = useState("store");
     const [billDate, setBillDate] = useState("");
     const [isCustom, setIsCustom] = useState(false);
+    const [menu, setMenu] = useState(false);
 
     // storecustomer
-    const customerBillNo = "";
+    const [customerBillNo, setCustomerBillNo] = useState("");
     const [customerName, setCustomerName] = useState("");
     const [customerAddr, setCustomerAddr] = useState("");
     const [customerProduct, setCustomerProduct] = useState("");
+    const [customerUnit, setCustomerUnit] = useState("");
     const [customerQty, setCustomerQty] = useState("");
-    const [customerPrice, setCustomerPrice] = useState();
+    const [customerunitPrice, setCustomerunitPrice] = useState("");
+    const [customerPrice, setCustomerPrice] = useState("");
     const [customerDiscount, setCustomerDiscount] = useState("");
     const [customerCourierCrg, setCustomerCourierCrg] = useState();
     const [customerBalance, setCustomerBalance] = useState();
@@ -206,6 +211,14 @@ function NewMainPage(){
         return convert(num) + " Only";
     }
 
+    let customerTotalPrice;
+    if(customerUnit == "gms"){
+        customerTotalPrice = (customerQty/1000)*customerunitPrice
+    }
+    else{
+        customerTotalPrice = customerunitPrice*customerQty
+    }
+
 
     //adding products functionalities
     const handleAddCustomer = () => {
@@ -217,8 +230,9 @@ function NewMainPage(){
             customerAddr,
             customerProduct: selectedStoreProductName,
             customerQty,
-            customerPrice,
-            customerTotal: Number(customerPrice || 0) * Number(customerQty || 0),
+            customerUnit,
+            customerunitPrice,
+            customerTotal: customerTotalPrice,
             };
             setCustomerCart([...customerCart, cartItem]);
             // Reset inputs
@@ -265,27 +279,34 @@ function NewMainPage(){
     else if (resortCart.length !== 0) {
         grandTotal = resortCart.reduce((sum, item) => sum + item.resortTotal, 0);
     }
-    else if(customerDiscount){
-        if(customerDiscount&&customerBalance){
-            grandTotal = customerCart.reduce((sum, item) => sum + item.customerTotal, 0);
-            grandTotal+=customerBalance
-            grandTotal-=customerDiscount;
-            customerbalanceSNo = customerCart.length+1;
-            discountSNo = customerCart.length+2;
-        }
-        else if(customerDiscount&&customerCourierCrg){
-            grandTotal = customerCart.reduce((sum, item) => sum + item.customerTotal, 0);
-            grandTotal+=customerCourierCrg;
-            grandTotal-=customerDiscount;
-            courierSNo = customerCart.length+1;
-            discountSNo = customerCart.length+2;
-        }
-        else{
-            grandTotal = customerCart.reduce((sum, item) => sum + item.customerTotal, 0);
-            grandTotal-=customerDiscount;
-            discountSNo = customerCart.length+1
-        } 
+    else if(customerDiscount&&customerBalance&&customerCourierCrg){
+        grandTotal = customerCart.reduce((sum, item) => sum + item.customerTotal, 0);
+        grandTotal+=customerBalance
+        grandTotal+=customerCourierCrg
+        grandTotal-=customerDiscount;
+        customerbalanceSNo = customerCart.length+1;
+        courierSNo = customerCart.length+2
+        discountSNo = customerCart.length+3;
     }
+    else if(customerDiscount&&customerBalance){
+        grandTotal = customerCart.reduce((sum, item) => sum + item.customerTotal, 0);
+        grandTotal+=customerBalance
+        grandTotal-=customerDiscount;
+        customerbalanceSNo = customerCart.length+1;
+        discountSNo = customerCart.length+2;
+    }
+    else if(customerDiscount&&customerCourierCrg){
+        grandTotal = customerCart.reduce((sum, item) => sum + item.customerTotal, 0);
+        grandTotal+=customerCourierCrg;
+        grandTotal-=customerDiscount;
+        courierSNo = customerCart.length+1;
+        discountSNo = customerCart.length+2;
+    }
+    else if(customerDiscount){
+        grandTotal = customerCart.reduce((sum, item) => sum + item.customerTotal, 0);
+        grandTotal-=customerDiscount;
+        discountSNo = customerCart.length+1
+    } 
     else if(customerBalance){
         grandTotal = customerCart.reduce((sum, item) => sum + item.customerTotal, 0);
         grandTotal+=customerBalance;
@@ -299,6 +320,7 @@ function NewMainPage(){
     else {
         grandTotal = customerCart.reduce((sum, item) => sum + item.customerTotal, 0);
     }
+    
 
     const handlePrint = () => {
         window.print();
@@ -310,7 +332,7 @@ function NewMainPage(){
             <div className="headerContainer">
                 <div className="headerTitle">
                     <img src={Logo} alt="The Yercaud Bean logo"></img>
-                    <span>The Yercaud Bean</span>
+                    <span className="brandName">The Yercaud Bean</span>
                 </div>
                 <div className="headerNav">
                     <Link to={"/"} className="navigation">Bill</Link>
@@ -325,13 +347,12 @@ function NewMainPage(){
                     <button className={customerType === "resort" ? "resortButton selected": "resortButton"}
                      onClick={()=>setCustomerType("resort")}>Resort</button>
                     <div className="inputElements">
-                        <input className="billNo" placeholder="Bill No"></input>
+                        <input className="billNo" placeholder="Bill No" value={customerBillNo} onChange={(e) => setCustomerBillNo(e.target.value)}></input><br></br>
                         <input className="billDate" type='date' value={billDate} onChange={(e) => setBillDate(e.target.value)} disabled={!isCustom} placeholder="Date"></input>
-                        <button onClick={()=>setIsCustom(!isCustom)}>
+                        <button onClick={()=>setIsCustom(!isCustom)} className="dateChangeButton">
                             {isCustom ? "Today Date" : "Custom Date"}
                         </button>
                     </div>
-                    
                 </div>
                 <div className="billContent">
                     {customerType === "store" ? (
@@ -368,11 +389,24 @@ function NewMainPage(){
                                 value={customerQty}
                                 onChange={(e) => setCustomerQty(Number(e.target.value))}
                             ></input>
+                            <select value={customerUnit} onChange={(e)=>setCustomerUnit(e.target.value)}>
+                                <option value="">Select Unit</option>
+                                {units.map((p) => (
+                                    <option key={p} value={p}>
+                                        {p}
+                                    </option>
+                                ))}
+                            </select>
                             <input
                                 type="number"
+                                placeholder="Per Unit Price"
+                                value={customerunitPrice || ""}
+                                onChange={(e) => setCustomerunitPrice(Number(e.target.value))}
+                            ></input>
+                            <input
+                                type="text"
                                 placeholder="Price"
-                                value={customerPrice || ""}
-                                onChange={(e) => setCustomerPrice(Number(e.target.value))}
+                                value={customerTotalPrice ? `${customerTotalPrice}`:""} readOnly
                             ></input>
                             <input className="custBalance" type="text" placeholder="Balance"
                                 value={customerBalance}
@@ -433,13 +467,13 @@ function NewMainPage(){
                             </input>
                             <input className="resortBalance" type="text" placeholder="Balnce"
                                 value={resortBalance}
-                                onChange={(e) => setresortBalance(e.target.value)}>
+                                onChange={(e) => setresortBalance(Number(e.target.value))}>
                             </input>
                         </>
                     )}
                 </div>
                 <div className="commonBillContent">
-                    <button onClick={handleAddCustomer}>
+                    <button onClick={handleAddCustomer} className="addItemButton">
                         Add
                     </button>
                     <div>
@@ -464,11 +498,11 @@ function NewMainPage(){
                                             <tr key={item.id}>
                                                 <td>{item.customerName}</td>
                                                 <td>{item.customerProduct}</td>
-                                                <td>{item.customerQty}</td>
-                                                <td>₹{item.customerPrice}</td>
+                                                <td>{item.customerQty + " " + item.customerUnit}</td>
+                                                <td>₹{item.customerunitPrice}</td>
                                                 <td>₹{item.customerTotal}</td>
                                                 <td>
-                                                <button onClick={() => handleDeleteForCustomers(item.id)}>
+                                                <button onClick={() => handleDeleteForCustomers(item.id)} className="deleteButton">
                                                     Delete
                                                 </button>
                                                 </td>
@@ -480,7 +514,7 @@ function NewMainPage(){
                         }
                         {
                             resortCart.length === 0 ? (
-                                <p>No Items Added</p>
+                                <p></p>
                             ) : (
                                 <table className="customerProductsDisplay">
                                     <thead>
@@ -514,7 +548,7 @@ function NewMainPage(){
                         }
                     </div>
                     <h2>Total: ₹{grandTotal}</h2>
-                    <button onClick={handlePrint}>Print</button>
+                    <button onClick={handlePrint} className="printButton">Print</button>
                     {/* Formatting to print bill */}
                     <div className='printBill'>
                         <div className='billHeader'>
@@ -568,8 +602,8 @@ function NewMainPage(){
                             <tr key={item.id} className='itemDisplay'>
                                 <td style={{textAlign:"center"}}>{index + 1}</td>
                                 <td style={{paddingLeft:"5px"}}>{item.customerProduct}</td>
-                                <td style={{textAlign:"center"}}>{item.customerQty}</td>
-                                <td style={{textAlign:"center"}}>₹{item.customerPrice}</td>
+                                <td style={{textAlign:"center"}}>{item.customerQty + " " + item.customerUnit}</td>
+                                <td style={{textAlign:"center"}}>₹{item.customerunitPrice}</td>
                                 <td style={{textAlign:"center"}}>₹{item.customerTotal}</td>
                             </tr>
                             ))}
@@ -588,38 +622,6 @@ function NewMainPage(){
                                     <td style={{textAlign:"center"}} colSpan={2}>₹{customerBalance}</td>
                                     <td style={{textAlign:"center"}}>₹{customerBalance}</td>
                                 </tr>
-                            )}
-                            {customerBalance > 0 && customerDiscount > 0 &&(
-                                <>
-                                <tr>
-                                    <td style={{textAlign:"center"}}>{customerbalanceSNo}</td>
-                                    <td style={{paddingLeft:"5px"}}>Balance</td>
-                                    <td style={{textAlign:"center"}} colSpan={2}>₹{customerBalance}</td>
-                                    <td style={{textAlign:"center"}}>₹{customerBalance}</td>
-                                </tr>
-                                <tr>
-                                    <td style={{textAlign:"center"}}>{discountSNo}</td>
-                                    <td style={{paddingLeft:"5px"}}>Discount</td>
-                                    <td style={{textAlign:"center"}} colSpan={2}>₹{customerDiscount}</td>
-                                    <td style={{textAlign:"center"}}>₹{customerDiscount}</td>
-                                </tr>
-                                </>
-                            )}
-                            {customerCourierCrg > 0 && customerDiscount > 0 &&(
-                                <>
-                                <tr>
-                                    <td style={{textAlign:"center"}}>{courierSNo}</td>
-                                    <td style={{paddingLeft:"5px"}}>Courier Charge</td>
-                                    <td style={{textAlign:"center"}} colSpan={2}>₹{customerCourierCrg}</td>
-                                    <td style={{textAlign:"center"}}>₹{customerCourierCrg}</td>
-                                </tr>
-                                <tr>
-                                    <td style={{textAlign:"center"}}>{discountSNo}</td>
-                                    <td style={{paddingLeft:"5px"}}>Discount</td>
-                                    <td style={{textAlign:"center"}} colSpan={2}>₹{customerDiscount}</td>
-                                    <td style={{textAlign:"center"}}>₹{customerDiscount}</td>
-                                </tr>
-                                </>
                             )}
                             {customerCourierCrg > 0 &&(
                                 <tr>
