@@ -22,7 +22,7 @@ function NewMainPage(){
     const [customerType, setCustomerType] = useState("store");
     const [billDate, setBillDate] = useState("");
     const [isCustom, setIsCustom] = useState(false);
-    const [menu, setMenu] = useState(false);
+    // const [menu, setMenu] = useState(false);
 
     // storecustomer
     const [customerBillNo, setCustomerBillNo] = useState("");
@@ -32,7 +32,7 @@ function NewMainPage(){
     const [customerUnit, setCustomerUnit] = useState("");
     const [customerQty, setCustomerQty] = useState("");
     const [customerunitPrice, setCustomerunitPrice] = useState("");
-    const [customerPrice, setCustomerPrice] = useState("");
+    // const [customerPrice, setCustomerPrice] = useState("");
     const [customerDiscount, setCustomerDiscount] = useState("");
     const [customerCourierCrg, setCustomerCourierCrg] = useState();
     const [customerBalance, setCustomerBalance] = useState();
@@ -212,7 +212,7 @@ function NewMainPage(){
     }
 
     let customerTotalPrice;
-    if(customerUnit == "gms"){
+    if(customerUnit === "gms"){
         customerTotalPrice = (customerQty/1000)*customerunitPrice
     }
     else{
