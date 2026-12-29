@@ -1,8 +1,6 @@
-import { useEffect, useState } from "react";
-import { useNavigate } from 'react-router-dom';
+import { useState } from "react";
 
 // import logo from "../image/tybwhitelogo.png";
-import HomeIcon from "@mui/icons-material/Home";
 import "../css/newCourier.css"
 import districts from "../data/statesAndDistricts.json"
 import Logo from "../image/tyb logo.png";
